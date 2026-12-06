@@ -9,3 +9,9 @@ dist/
 
 # UNI-T manuals: not redistributed, see README (Manuals)
 docs/*.pdf
+
+# Developer files: a separate local-only repository, and the stub that loads its CLAUDE.md
+dev/
+/CLAUDE.md
+.claude/
+.superpowers/

@@ -1,7 +1,7 @@
 """The numbers behind the analysis (v3): every threshold of measure/metrics.py and analysis.py,
 as settings with a default, a range and an explanation. No Qt.
 
-Design: docs/superpowers/specs/2026-11-02-classification-design.md, section 5 (the user,
+Design: docs/design/classification.md, section 5 (the user,
 2026-11-02: "never let values be hardcoded, and add settings for it if possible"). A number
 of the analysis lives here and nowhere else; the Settings dialog's Analysis tab is built from
 FIELDS. The defaults are the values part 1 was built and tested with.

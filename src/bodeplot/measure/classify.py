@@ -1,7 +1,7 @@
 """Classification (v3, part 3): what kind of circuit one response is, read from part 1's
 Metrics. No Qt.
 
-Design: docs/superpowers/specs/2026-11-02-classification-design.md, section 3. A type, a few
+Design: docs/design/classification.md, section 3. A type, a few
 shape words, a confidence in percent with the reasons that took it down, or a refusal when the
 sweep cannot carry a type. Every threshold and weight is a field of AnalysisSettings.
 """

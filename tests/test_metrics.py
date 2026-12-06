@@ -1,6 +1,6 @@
 """Response metrics (measure/metrics.py): what the shape of a curve says, against theory.
 
-Design: docs/superpowers/specs/2026-10-07-response-metrics-design.md, section 3."""
+Design: docs/design/response-metrics.md, section 3."""
 import cmath
 import math
 import random

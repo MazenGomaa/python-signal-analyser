@@ -27,7 +27,7 @@ Section numbers are stable: source comments cite them (`SPEC.md section 8.6`), a
 | 15, 16, 17 | Roadmap; milestones; open items to verify on hardware | `docs/spec/roadmap.md` |
 | 15, Phase E2 | Web frontend | `docs/spec/web.md` |
 
-Related documents: `docs/ARCHITECTURE.md` (modules, what calls what, where each concern lives), `HW_REPORT.md` (what the hardware really does; it overrides the manuals), `docs/STATE.md` (what is done, what is next), `docs/feature.md` (the user's parked features), `docs/superpowers/specs/` and `docs/superpowers/plans/` (approved feature designs and their implementation plans).
+Related documents: `docs/ARCHITECTURE.md` (modules, what calls what, where each concern lives), `HW_REPORT.md` (what the hardware really does; it overrides the manuals), `docs/design/` (the approved feature designs: how each feature works and why).
 
 ---
 

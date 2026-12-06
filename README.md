@@ -30,7 +30,7 @@ Target instruments: UNI-T UPO1054 scope and UNI-T UTG932E generator, over USB. T
 | Scope channels | CH1 / CH2 and CH3 / CH4 |
 | Scope USB cable pulled during a sweep | generator off after 2.6 s, points kept, reconnect without a power cycle |
 
-**What comes next** (`docs/SPEC.md` sections 15 and 16, `docs/STATE.md`): the rest of v3, the model fit of gain and phase together with a Crystal group (fs, fp, ESR, Q, C0, C1) and a narrow sweep around a crystal, and a finer sweep around a found feature; then a full re-verification on Windows, Linux under WSL, and a Raspberry Pi version with a web frontend. Parked ideas are in `docs/feature.md`.
+**What comes next** (`docs/SPEC.md` sections 15 and 16): the rest of v3, the model fit of gain and phase together with a Crystal group (fs, fp, ESR, Q, C0, C1) and a narrow sweep around a crystal, and a finer sweep around a found feature; then a full re-verification on Windows, Linux under WSL, and a Raspberry Pi version with a web frontend. Parked ideas: an LCR / impedance mode, an FFT / distortion mode and a curve tracer.
 
 Open: what occasionally puts the scope into another channel-alignment state (the skew check handles the state itself); a scope that freezes while still on USB could not be provoked; Linux is untested; LAN is not supported.
 
@@ -183,7 +183,7 @@ These come from the hardware gate and are built into the drivers (`docs/SPEC.md`
 | `tests/` | pytest suite: mock drivers, plus the real drivers against simulated SCPI instruments (`fakes.py`) |
 | `docs/SPEC.md` | design: overview and index of the sections; the detail is in `docs/spec/` (drivers, sweep, skew, gui, web, roadmap) |
 | `docs/ARCHITECTURE.md` | modules, what calls what, where each concern lives (checked against the code by `tests/test_docs.py`) |
-| `docs/STATE.md` | what is done and what is next |
+| `docs/design/` | the approved design of each feature: how it works and why |
 | `docs/*.pdf` | instrument programming manuals: not in the repository, download them (see Manuals) |
 | `HW_REPORT.md` | what the hardware really does: the current verified facts, and the index of the dated test runs in `docs/hw/` |
 | `hwcheck/` | bench scripts, including `iolayer.py` (the tested I/O reference) and `s0c_realign.py` (optional bench tool; not used by the app). Each script prints its file hash and git commit at start; commit before every bench run. |

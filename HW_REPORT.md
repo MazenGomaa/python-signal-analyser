@@ -32,7 +32,7 @@ Verdict of the hardware gate (Milestones 0, 0b, 0c): **GO WITH WORKAROUNDS** (`d
 
 ### Rules that follow from the hardware
 
-The hard rules are also in `CLAUDE.md`, which is read every session. Evidence: sections 8 and 12, and `docs/spec/drivers.md` sections 9.1 to 9.3.
+Evidence: sections 8 and 12, and `docs/spec/drivers.md` sections 9.1 to 9.3.
 
 **Scope**
 - Never send `:RUN`.

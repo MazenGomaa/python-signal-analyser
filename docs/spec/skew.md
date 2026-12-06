@@ -40,7 +40,7 @@ A sweep started without a valid check asks first (this is the only pop-up; Fast 
 
 ### 8.7 Through calibration (v2)
 
-Design: `docs/superpowers/specs/2026-10-06-through-calibration-design.md`. Code: `sweep/calibration.py` (pure functions), `core.run_through_cal`, `Session.cal_for`, `CalDialog` in `gui/dialogs.py`.
+Design: `docs/design/through-calibration.md`. Code: `sweep/calibration.py` (pure functions), `core.run_through_cal`, `Session.cal_for`, `CalDialog` in `gui/dialogs.py`.
 
 **What it is.** With both probes on one node the app measures `H_cal(f) = V_dut / V_ref` over the full range of the instruments and divides every later measurement by it: `H = H_meas / H_cal(f)`. That removes the gain and phase difference between the two measurement paths (probe, scope input, channel), which the skew check does only for the delay. Both exist; the skew check stays the quick everyday step.
 

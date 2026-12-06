@@ -54,7 +54,7 @@ Done by the user on the real instruments, reported in their words and with two e
    Measured −3 dB point 1615.8 Hz against 1624.5 Hz from the LCR values (−0.5 %). The steady −0.06 dB in the stop band equals a product R·C that is 0.7 % larger than the LCR readings give; the DUT channel also steps down through its V/div ranges there, and their gain differences (up to about 0.09 dB, 13.12) are not corrected by a through calibration. Which of the two it is was not separated. First flagged point: 818 kHz (`LOW_SNR`, −54.6 dB); from 1.15 MHz `BELOW_FLOOR`.
 4. **Disconnect, connect again:** the status bar shows the skew as UNCHECKED and no calibration. The calibration did not survive the reconnect, as designed.
 
-Also reported by the user: no skew prompt on connect. That is the behaviour decided on 2026-10-06 (13.28 and `docs/STATE.md`: the status bar and the log say that the check is needed; only starting a Sine fit sweep without a check or a calibration asks).
+Also reported by the user: no skew prompt on connect. That is the behaviour decided on 2026-10-06 (13.28: the status bar and the log say that the check is needed; only starting a Sine fit sweep without a check or a calibration asks).
 
 ### 14.4 Above 1 MHz the RC sweep shows the capacitor branch's series resonance
 

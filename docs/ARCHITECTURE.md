@@ -131,6 +131,6 @@ Not a clean stack, and known: `drivers/connect.py` imports `sweep/core.py` (it r
 | `tests/` | pytest suite: mock drivers, fakes under the real drivers, offscreen GUI, and the document guards (`tests/test_docs.py`) |
 | `hwcheck/` | bench scripts and their own I/O layer (`hwcheck/iolayer.py`, `hwcheck/scpi.py`), own venv `.venv-hwcheck`. The real drivers are a port of that layer. `hwcheck/m7_*.py` import the app's drivers and `sweep/core.py` to run them headless on the bench; they run with the app venv |
 | `hwcheck/results/` | raw JSON of every bench run, including failed ones |
-| `docs/` | spec (`docs/SPEC.md`, `docs/spec/`), hardware history (`docs/hw/`), state (`docs/STATE.md`), the manuals (PDF), feature designs and plans (`docs/superpowers/`), the user's parked features (`docs/feature.md`), screenshots |
+| `docs/` | spec (`docs/SPEC.md`, `docs/spec/`), hardware history (`docs/hw/`), the manuals (PDF, not in the repository), feature designs (`docs/design/`), screenshots |
 | `scripts/99-usbtmc-unit.rules` | Linux udev rule (never run) |
 | `run.bat`, `run.sh` | launchers: create `.venv`, install when `requirements.txt` changed, start the app |

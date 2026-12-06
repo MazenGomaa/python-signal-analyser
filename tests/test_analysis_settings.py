@@ -1,5 +1,5 @@
 """The numbers of the analysis as settings (measure/analysis_settings.py; design
-docs/superpowers/specs/2026-11-02-classification-design.md, section 5): every threshold has a
+docs/design/classification.md, section 5): every threshold has a
 default, a range and a tooltip, is stored only when it differs, and reaches the maths."""
 import ast
 import dataclasses

@@ -1,7 +1,7 @@
 """Classification (measure/classify.py): the type, the shape words, the confidence and the
 refusals, read from part 1's Metrics.
 
-Design: docs/superpowers/specs/2026-11-02-classification-design.md, section 3."""
+Design: docs/design/classification.md, section 3."""
 import cmath
 import dataclasses
 import math

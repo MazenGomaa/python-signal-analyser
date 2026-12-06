@@ -10,22 +10,22 @@ v1 (Milestones 0 to 7, §16) is done and accepted on Windows. The phases below a
 
 ### Phase A. v2 (in progress; finish it on Windows)
 
-- **Through calibration** (probe / channel calibration over frequency): sweep with both probes on the same node, store `H_cal(f)` for the connection, divide later measurements by it. **Design approved by the user on 2026-10-06:** `docs/superpowers/specs/2026-10-06-through-calibration-design.md`. Built on 2026-10-06 (§8.7, `docs/spec/skew.md`); bench acceptance 2026-10-07, `HW_REPORT.md` section 14. The skew check of §8.6 stays as the quick everyday alternative.
+- **Through calibration** (probe / channel calibration over frequency): sweep with both probes on the same node, store `H_cal(f)` for the connection, divide later measurements by it. **Design approved by the user on 2026-10-06:** `docs/design/through-calibration.md`. Built on 2026-10-06 (§8.7, `docs/spec/skew.md`); bench acceptance 2026-10-07, `HW_REPORT.md` section 14. The skew check of §8.6 stays as the quick everyday alternative.
 - **Architecture items. PARKED by the user on 2026-10-07** ("it was for a future device that's not available currently"): not to be built or raised again until the user schedules a device that needs them. Kept here as the description of what they are:
   - *Transport-agnostic drivers.* `open()` takes a connection spec (VISA resource + backend, or serial port + baud rate) in place of today's `open(resource, backend)`; each driver declares the transports it supports; the Connections dialog (and later the web settings) adapt to that. State of the code today: the real drivers already talk through a `Transport` interface with an injectable factory (`drivers/transport.py`), but `VisaTransport` is the only implementation and `open()` still takes a VISA resource string and a backend name.
   - *Skew state table as per-driver data.* The four states (−1.85, +0.15, +2.15, +4.15 ns) are constants in `measure/skew.py`; they belong to the UPO1000 driver. Note: since 2026-10-06 nothing is snapped to them any more (§8.6 step 6): they only name the state in the wizard and feed the "fits no known state" warning. The roadmap update still calls them "snapping states".
-- **Trace overlay and compare:** several traces on the plot, load CSVs, show or hide traces, show the difference trace. **Built on 2026-10-07** (design `docs/superpowers/specs/2026-10-07-trace-overlay-design.md`), with theory curves added on the user's request; the difference is a display relative to a reference trace, not an extra trace.
-- **Auto markers:** −3 dB point(s), peak / notch, gain margin and phase margin read-out, user markers. **Built on 2026-10-07** (design `docs/superpowers/specs/2026-10-07-auto-markers-design.md`); **accepted by the user and merged on 2026-10-07: v2 is done.**
+- **Trace overlay and compare:** several traces on the plot, load CSVs, show or hide traces, show the difference trace. **Built on 2026-10-07** (design `docs/design/trace-overlay.md`), with theory curves added on the user's request; the difference is a display relative to a reference trace, not an extra trace.
+- **Auto markers:** −3 dB point(s), peak / notch, gain margin and phase margin read-out, user markers. **Built on 2026-10-07** (design `docs/design/auto-markers.md`); **accepted by the user and merged on 2026-10-07: v2 is done.**
 
 ### Phase B. v3: filter recognition
 
-- Classify the response as LPF / HPF / BPF / BSF / all-pass / unknown (design of 2026-11-02, `docs/superpowers/specs/2026-11-02-classification-design.md`: also flat, shelf and crystal-like; every threshold a setting). **Built on 2026-11-02** on the branch `v3-classification`: `measure/classify.py`, the Type group of the Analysis table.
+- Classify the response as LPF / HPF / BPF / BSF / all-pass / unknown (design of 2026-11-02, `docs/design/classification.md`: also flat, shelf and crystal-like; every threshold a setting). **Built on 2026-11-02** on the branch `v3-classification`: `measure/classify.py`, the Type group of the Analysis table.
 - Report:
   - Cutoff(s) at −3 dB relative to the passband.
   - Passband gain and ripple; stopband attenuation.
   - Centre frequency, bandwidth and Q (for BPF / BSF).
   - Roll-off slope in dB/decade → estimated order.
-- Rational transfer-function fit (e.g. vector fitting / least squares on complex H): show the fitted curve and list poles and zeros. **Order of work set by the user on 2026-11-02:** classification and the confidence score first, then this fit (B3) with the Crystal group and the narrow crystal sweep (`docs/STATE.md`).
+- Rational transfer-function fit (e.g. vector fitting / least squares on complex H): show the fitted curve and list poles and zeros. **Order of work set by the user on 2026-11-02:** classification and the confidence score first, then this fit (B3) with the Crystal group and the narrow crystal sweep.
 - Confidence score; refuse to classify when there are too many flags, too narrow a span, or low SNR.
 - Keep the fitting code reusable: the parked LCR mode (below) depends on it.
 
@@ -60,7 +60,7 @@ After v3, hardware and communication are re-checked end to end on the real instr
 | JDS6600 series | generator | serial, proprietary protocol | the `jds6600` Python package as reference; needs the serial transport of Phase A |
 | tinySA Ultra | spectrum analyzer | serial | `ScalarReceiverMeter`, magnitude only, for work above 30 MHz (the app's own sweeps stop at 20 MHz today) |
 
-### Parked features (`docs/feature.md`)
+### Parked features
 
 - **LCR / impedance analyzer mode:** parked, unscheduled; decision after v3. It depends on the v2 calibration and on the v3 fitting code, so both are to be kept reusable. (The user owns a UNI-T UT612 LCR meter, which can serve as the reference meter that file asks for.)
 - **FFT / spectrum and distortion mode:** parked, after the LCR phase (added 2026-11-01). Bench tests first (does the scope return more than 700 points; the scope's own FFT as a reference; the distortion floor); nothing is planned or designed until those are done.
@@ -106,12 +106,12 @@ Phase A, v2, on Windows:
 
 | Milestone | Content | Tests | Stop point |
 |---|---|---|---|
-| A1. Through calibration | as in `docs/superpowers/specs/2026-10-06-through-calibration-design.md`. **State 2026-10-06: built and tested against the simulators (plan: `docs/superpowers/plans/2026-10-06-through-calibration.md`); bench acceptance run on 2026-10-07 (`HW_REPORT.md` section 14): no mean error, per-point scatter limited by noise. DONE: the user moved on to the next milestone on 2026-10-07 (`docs/STATE.md`).** | spec §9: pure functions, mock with tilt and skew, validity rules, fallback, CSV round trip, fakes, GUI | bench acceptance with the user (spec §10), then the user's review |
+| A1. Through calibration | as in `docs/design/through-calibration.md`. **State 2026-10-06: built and tested against the simulators; bench acceptance run on 2026-10-07 (`HW_REPORT.md` section 14): no mean error, per-point scatter limited by noise. DONE: the user moved on to the next milestone on 2026-10-07.** | spec §9: pure functions, mock with tilt and skew, validity rules, fallback, CSV round trip, fakes, GUI | bench acceptance with the user (spec §10), then the user's review |
 | A2. Connection spec and per-driver data. **PARKED by the user on 2026-10-07; skip it, A3 is next** | `open(spec)` with VISA or serial; drivers declare their transports; Connections dialog adapts; skew state table moves into the UPO1000 driver | existing driver and GUI tests still pass; a serial transport runs against a loop-back fake; a driver without states gets no state warning | one through sweep and one skew check on the bench to show nothing changed |
 | A3. Trace overlay and compare | **DONE 2026-10-07, with theory curves; reviewed by the user ("Looks fine") and merged.** several traces, load CSV, show / hide, difference trace | trace model, loader, difference on mismatched grids, GUI offscreen | user's review of the GUI |
-| A4. Auto markers | **DONE 2026-10-07: accepted by the user ("Looks good") and merged; v2 is done.** Built with a Markers panel, a colour per marker and a new window layout, all on the user's review (`docs/STATE.md`). −3 dB, peak / notch, gain and phase margin, user markers | marker math on the mock DUTs against theory; GUI offscreen | user's review; end of v2 |
+| A4. Auto markers | **DONE 2026-10-07: accepted by the user ("Looks good") and merged; v2 is done.** Built with a Markers panel, a colour per marker and a new window layout, all on the user's review. −3 dB, peak / notch, gain and phase margin, user markers | marker math on the mock DUTs against theory; GUI offscreen | user's review; end of v2 |
 
-Phase B, v3. **Recut by the user on 2026-10-07 into five parts, each with its own design, plan and build, each ending with something to see in the app; where the table below and this list disagree, the list holds:** (1) metrics with a first Analysis tab and a comparison column (B1 plus the start of B4; design `docs/superpowers/specs/2026-10-07-response-metrics-design.md`; **built on 2026-10-11**, reworked after the simulator's sweeps and two branch reviews on 2026-11-02, on the branch `v3-response-metrics`, not yet merged); (2) a finer sweep around a found feature (cut-off, peak, notch), new, the only part that reaches the instruments, with a bench check; (3) classification (B2); (4) rational fit (B3); (5) the analysis in the exports (the rest of B4). The cut-off is counted from the flat passband level, in the analysis and in the −3 dB marker.
+Phase B, v3. **Recut by the user on 2026-10-07 into five parts, each with its own design, plan and build, each ending with something to see in the app; where the table below and this list disagree, the list holds:** (1) metrics with a first Analysis tab and a comparison column (B1 plus the start of B4; design `docs/design/response-metrics.md`; **built on 2026-10-11**, reworked after the simulator's sweeps and two branch reviews on 2026-11-02, on the branch `v3-response-metrics`, not yet merged); (2) a finer sweep around a found feature (cut-off, peak, notch), new, the only part that reaches the instruments, with a bench check; (3) classification (B2); (4) rational fit (B3); (5) the analysis in the exports (the rest of B4). The cut-off is counted from the flat passband level, in the analysis and in the −3 dB marker.
 
 | Milestone | Content | Tests | Stop point |
 |---|---|---|---|

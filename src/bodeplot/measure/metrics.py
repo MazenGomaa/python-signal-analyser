@@ -1,6 +1,6 @@
 """Response metrics (v3, part 1): what the shape of one response curve says. No Qt.
 
-Design: docs/superpowers/specs/2026-10-07-response-metrics-design.md, section 3. Everything
+Design: docs/design/response-metrics.md, section 3. Everything
 works on a Curve (measure/response.py): gain in dB and unwrapped phase over frequency. A
 slope is always that of a least-squares line through the points of a window, gain in dB
 over log10 of the frequency, and no window reaches across a gap.
