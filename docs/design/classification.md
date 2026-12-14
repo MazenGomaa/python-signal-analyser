@@ -21,6 +21,10 @@ Date: 2026-11-02. Status: **design approved by the user on 2026-11-02 (plan appr
 12. **The ripple word only on a low-pass, high-pass or band-pass, and at most 3 dB (`ripple_max_db`, 3.3):** a crystal read "band-stop, ripple 19.4 dB (Chebyshev-like)", a coarse rc_shelf "flat, ripple 0.5 dB".
 13. **Unknown shows no confidence (section 6):** "Unknown, 100 %" read as a contradiction. The score still exists and still refuses under 40.
 
+**Changed after the user's look at the simulated run (2026-12-14; the user chose "Raise the limit").**
+
+14. **The noise-end refusal at 70 %, not 50 % (`noise_share`, 3.1 rule 2):** loop3 swept 50 Hz to 20 MHz, its noise ends 53 % of the points, was refused although the part above the floor reads clearly; it now reads low-pass, order 3, gain +12.0 dB, 75 %. A curve that is mostly noise (80 %) is still refused.
+
 Rulings made in the build where this text was silent: with `crystal_q` at 200 the Q 100 crystal on a linear sweep is a band-pass by rule 7 (the plan had said unknown); a band-pass read from a peak counts the points between its cut-offs for "too few points"; a band-stop rests on its notch, an unknown with several peaks on its peaks.
 
 Known limits, left as they are: a response sampled too coarsely to show its features is misread with a middling score (two_res at 5 points per decade, its second peak never sampled: low-pass or high-pass at 70 %; the Q = 100 crystal with 50 points over 300 kHz: low-pass at 55 %). The notes' "too few points ... sweep finer" (part 1) and the finer sweep (part 2, B3) are the remedy. The LC trap over a −19 dB floor (`tests/test_metrics.py`, TRAP_SHELF) reads as a shelf, just inside the 20 dB limit.
@@ -38,7 +42,7 @@ What the user chose (2026-11-02, multiple-choice questions):
 | Confidence | A percentage from 0 to 100: each reason subtracts a fixed amount; the reasons are listed. |
 | Flags | Only flags that mark single points count toward a refusal. A flag on the whole sweep (SKEW_UNCHECKED) lowers the score and is listed; it never refuses. |
 | Span | Refused only when the sweep spans under one decade AND holds no whole resonance. A narrow sweep across a crystal still classifies. |
-| Low SNR | Refused when the noise ends cover more than half the points, or the passband scatters more than 1 dB. |
+| Low SNR | Refused when the noise ends cover more than 70 % of the points, or the passband scatters more than 1 dB. |
 | Low score | Refused under 40 %: "Not classified", with the reasons. |
 | Display | A "Type" group first in the Analysis table; the reasons in the notes; with "Compare with", the other trace's type, and "same" or "differs". Copy table includes it. |
 | Numbers | No hard-coded value: every threshold and weight of this part, and every constant of part 1's `metrics.py`, is a setting with a default, a range and a tooltip, on a new Analysis tab of the Settings dialog. |
@@ -70,7 +74,7 @@ All of it reads one `Metrics` (part 1) and the `Curve` it was made from. Every n
 In this order; the first that holds is the answer, "Not classified: <reason>":
 
 1. Part 1 has no analysis (fewer than 5 usable points).
-2. The noise ends cover more than 50 % of the usable points.
+2. The noise ends cover more than 70 % of the usable points (50 % until 2026-12-14, change 14).
 3. The scatter is more than 1 dB.
 4. More than 30 % of the points carry a flag that marks a single point (section 4).
 5. The sweep, without its noise ends, spans less than 1 decade AND no resonance lies whole inside it (Q from the width found).

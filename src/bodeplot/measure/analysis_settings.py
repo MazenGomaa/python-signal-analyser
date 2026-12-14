@@ -146,7 +146,7 @@ FIELDS = (
     Field("span_dec", 1.0, CLASSIFY, "Short span: under", "dec", 0.1, 5.0, 2,
           "A sweep (without its noise ends) narrower than this is refused when no resonance lies whole "
           "inside it, and otherwise loses the 'short span' weight (not a crystal-like one)."),
-    Field("noise_share", 0.5, CLASSIFY, "Refuse: noise ends over", "share", 0.05, 1.0, 2,
+    Field("noise_share", 0.7, CLASSIFY, "Refuse: noise ends over", "share", 0.05, 1.0, 2,
           "Not classified when the noise ends cover more than this share of the usable points."),
     Field("scatter_db", 1.0, CLASSIFY, "Refuse: scatter over", "dB", 0.05, 10.0, 2,
           "Not classified when the scatter near the level (the noise, from the second differences that "

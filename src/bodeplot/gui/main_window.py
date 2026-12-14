@@ -80,6 +80,7 @@ class MainWindow(QMainWindow):
         self.traces_panel.interactive = self._interactive
         self.markers_panel = MarkersPanel(self.plot)
         self.analysis_panel = AnalysisPanel(self.plot)
+        self.analysis_panel.wants_width.connect(self._widen_for_analysis)
         for title, name, widget, area in (
                 ("Configuration", "dock_config", self.config, Qt.LeftDockWidgetArea),
                 ("Traces", "dock_traces", self.traces_panel, Qt.RightDockWidgetArea),
@@ -156,6 +157,14 @@ class MainWindow(QMainWindow):
             a.setToolTip(tip)
         self.toolbar.addAction(a)
         return a
+
+    def _widen_for_analysis(self, missing: int) -> None:
+        """The Analysis table lacks this many pixels: widen the right column by as much, as far as
+        the plot can give while it keeps half the window (docs/spec/gui.md, the window layout)."""
+        dock = self.docks["dock_analysis"]
+        grow = min(missing, self.plot.width() - self.width() // 2)
+        if grow > 0 and dock.isVisible():
+            self.resizeDocks([dock], [dock.width() + grow], Qt.Horizontal)
 
     def _default_sizes(self) -> None:
         """Sizes of the panels at a first start, as shares of the window, so that they fit any

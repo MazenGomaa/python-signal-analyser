@@ -10,7 +10,7 @@ pytest.importorskip("PySide6")
 pytest.importorskip("pytestqt")
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QPushButton
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QHeaderView, QPushButton
 
 from bodeplot.gui import theme
 from bodeplot.gui.analysis_panel import IDLE, AnalysisPanel
@@ -218,6 +218,37 @@ def test_the_panel_gives_its_height_to_the_table_and_stays_narrow(plot, panel):
     assert panel.trace_box.view().minimumWidth() > panel.trace_box.width()     # the list that drops down shows the long name
 
 
+def names_in_full(panel):
+    t = panel.table
+    return t.columnWidth(0) >= t.sizeHintForColumn(0) and all(
+        t.columnWidth(c) >= t.sizeHintForColumn(c) for c in (1, 2, 3) if not t.isColumnHidden(c))
+
+
+def test_one_trace_fills_the_width_and_never_scrolls(plot, panel):
+    plot.set_points(sweep(BPF))
+    panel.analyse()
+    QApplication.processEvents()
+    assert panel.table.horizontalScrollBarPolicy() == Qt.ScrollBarAlwaysOff
+    assert panel.table.header().sectionResizeMode(0) == QHeaderView.Stretch
+    assert panel.missing_width() == 0
+
+
+def test_a_compared_table_names_its_missing_width(plot, panel):
+    """The owner's choice of 2026-12-14: with a second trace the names were cut ('Confi…'); now
+    they stay whole, and the panel says how much wider it would have to be."""
+    plot.set_points([point(f, RC.h(f), Flag.CLIPPED) for f in FREQS])  # '(flagged)' widens the values
+    theory = plot.set.add_theory(TransferFunction.rc_lpf(1e3, 220e-9))
+    plot.traces_changed()
+    panel.resize(300, 600)
+    choose(panel.compare_box, theory.name)
+    asked = []
+    panel.wants_width.connect(asked.append)
+    panel.analyse()
+    QApplication.processEvents()
+    assert names_in_full(panel) and panel.missing_width() > 0 and asked and asked[-1] > 0
+    assert panel.table.horizontalScrollBarPolicy() == Qt.ScrollBarAsNeeded
+
+
 def test_every_control_explains_itself(panel):
     for w in panel.findChildren(QPushButton) + panel.findChildren(QComboBox) + panel.findChildren(QCheckBox):
         tip, text = w.toolTip().strip(), w.text() if hasattr(w, "text") else type(w).__name__
@@ -259,6 +290,27 @@ def test_the_analysis_tab_does_not_widen_the_right_column(win, qtbot):
     win.analysis_panel.analyse()
     QApplication.processEvents()
     assert win.analysis_panel.minimumSizeHint().width() <= win.markers_panel.minimumSizeHint().width()
+    assert win.minimumSizeHint().width() == before
+
+
+def test_compare_widens_the_right_column_but_the_plot_keeps_half(win, qtbot):
+    """With room to spare (the owner's 1536 px wide window; here the test's own minimum plus as much,
+    the test machine has no fonts and measures every text wide) the compared table fits without
+    scrolling once the right column has grown, and the plot keeps half the window."""
+    win.resize(win.minimumSizeHint().width() + 600, 864)
+    QApplication.processEvents()
+    win.docks["dock_analysis"].raise_()
+    qtbot.waitUntil(lambda: win.analysis_panel.isVisible(), timeout=2000)
+    win.plot.set_points([point(f, RC.h(f), Flag.CLIPPED) for f in FREQS])
+    theory = win.plot.set.add_theory(TransferFunction.rc_lpf(1e3, 220e-9))
+    win.plot.traces_changed()
+    panel = win.analysis_panel
+    choose(panel.compare_box, theory.name)
+    before = win.minimumSizeHint().width()
+    panel.analyse()
+    qtbot.waitUntil(lambda: panel.missing_width() == 0, timeout=2000)
+    assert names_in_full(panel)
+    assert win.plot.width() >= win.width() // 2 - 2
     assert win.minimumSizeHint().width() == before
 
 

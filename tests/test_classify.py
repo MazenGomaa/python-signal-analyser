@@ -183,7 +183,7 @@ def floored(tf, floor, lo, hi, ppd=20, seed=1):
 
 
 def test_mostly_noise_is_refused():
-    k = of(floored(TF.butter_lpf(), 1e-2, 100.0, 100e6))          # a floor at -40 dB from about 25 kHz
+    k = of(floored(TF.butter_lpf(), 1e-2, 3e3, 100e6))            # a floor at -40 dB from about 25 kHz: 80 %
     assert k.refused and "noise" in k.refused, (k.kind, k.refused, k.reasons)
 
 
@@ -288,3 +288,15 @@ def test_a_trace_part_1_cannot_analyse_is_refused_with_its_reason():
     c = sweep(TF.rc_lpf(), 100.0, 200.0, lin=True, n=3)
     k = of(c)
     assert k.kind == "Not classified" and "usable points" in k.refused and k.score is None
+
+
+def test_a_curve_half_lost_in_the_noise_is_still_classified():
+    """The owner's choice of 2026-12-14: loop3 swept to 20 MHz, its noise ends over half the points,
+    is read from the part above the floor; the share that refuses was raised from 0.5 to 0.7."""
+    c = floored(TF.loop3(), 10 ** (-77 / 20), LO, HI, seed=3)      # the simulated scope's floor
+    assert DEFAULTS.noise_share == 0.7
+    k = of(c)
+    assert not k.refused and k.kind == "Low-pass", (k.refused, k.words, k.reasons)
+    assert any(w in ("order 3", "order ≥ 3") for w in k.words), k.words
+    old = of(c, s=dataclasses.replace(DEFAULTS, noise_share=0.5))
+    assert old.kind == "Not classified" and "noise ends cover" in old.refused

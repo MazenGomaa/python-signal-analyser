@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
                                QPushButton, QScrollArea, QSizePolicy, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
@@ -42,6 +42,9 @@ def _quiet(label: QLabel) -> QLabel:
 
 
 class AnalysisPanel(QWidget):
+    # how many pixels the table lacks to show every column whole (0: it fits); the window may widen the panel
+    wants_width = Signal(int)
+
     def __init__(self, plot, parent=None):
         super().__init__(parent)
         self.plot = plot
@@ -235,6 +238,22 @@ class AnalysisPanel(QWidget):
                 item.setTextAlignment(c, Qt.AlignRight | Qt.AlignVCenter)
             head.addChild(item)
         self.table.expandAll()
+        # one trace: the names take what the figures leave, never scrolled. Two: four columns may not
+        # fit, and a cut name ("Confi…") reads as nothing, so every column is whole and the table may
+        # scroll sideways where the window cannot make the panel wide enough (the owner, 2026-12-14)
+        self.table.header().setSectionResizeMode(0, QHeaderView.ResizeToContents if compare else QHeaderView.Stretch)
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded if compare else Qt.ScrollBarAlwaysOff)
+        self.wants_width.emit(self.missing_width())
+
+    def missing_width(self) -> int:
+        """The pixels a compared table lacks to show every column whole, 0 when it fits. One
+        trace is never widened: its names take what the figures leave."""
+        t = self.table
+        if t.isColumnHidden(2):
+            return 0
+        need = sum(max(t.sizeHintForColumn(c), t.header().sectionSizeHint(c))
+                   for c in range(len(COLUMNS)) if not t.isColumnHidden(c))
+        return max(0, need - t.viewport().width())
 
     def rows(self) -> list[list[str]]:
         """The table as shown, group lines included: [quantity, value, compare, difference]."""
