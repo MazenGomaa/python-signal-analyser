@@ -847,9 +847,9 @@ class MainWindow(QMainWindow):
         elif self.result is None:
             raise ValueError("there is no sweep to export: CSV and Touchstone hold the live sweep")
         elif fmt == "csv":
-            out = export_csv.write_csv(path, self.result)
+            out = export_csv.write_csv(path, self.result, self.settings.export_serials)
         else:
-            out = export_touchstone.write_touchstone(path, self.result)
+            out = export_touchstone.write_touchstone(path, self.result, self.settings.export_serials)
         self._say("info", "Exported %s" % out)
         return out
 

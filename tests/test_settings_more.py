@@ -147,6 +147,8 @@ def test_settings_dialog_edits_the_new_settings(qtbot, tmp_path):
     assert not d.skew_on_connect.isChecked() and d.tooltips.isChecked() and d.tooltip_delay.value() == 3.0
     assert d.auto_keep.value() == 0 and d.folder.text() == "" and d.grid_color == "" and not d.debug.isChecked()
     assert all(box.isChecked() for box in d.panels.values()) and set(d.panels) == set(s.startup_panels)
+    assert not d.export_serials.isChecked() and d.export_serials.toolTip()
+    d.export_serials.setChecked(True)
     d.skew_on_connect.setChecked(True)
     d.tooltips.setChecked(False)
     d.tooltip_delay.setValue(1.5)
@@ -166,6 +168,7 @@ def test_settings_dialog_edits_the_new_settings(qtbot, tmp_path):
     d.apply_to(s)
     assert (s.skew_wizard_on_connect, s.tooltips, s.tooltip_delay_ms, s.auto_keep_sweeps) == (True, False, 1500.0, 2)
     assert s.export_folder == str(tmp_path) and s.grid_color == "#445566" and s.debug_logging
+    assert s.export_serials is True
     assert s.startup_panels["dock_waveform"] is False and s.startup_panels["dock_log"] is True
     assert settings_mod.measure_overrides(s.advanced) == {
         "autorange_target": (0.5, 0.7), "autorange_max_retries": 5, "floor_fraction": 0.05,
@@ -173,6 +176,7 @@ def test_settings_dialog_edits_the_new_settings(qtbot, tmp_path):
     again = SettingsDialog(s)
     qtbot.addWidget(again)
     assert again.autorange_lo.value() == 50 and again.low_snr.value() == 15.0 and again.grid_color == "#445566"
+    assert again.export_serials.isChecked()
     again.advanced_defaults()
     again.set_grid_color("")
     again.apply_to(s)

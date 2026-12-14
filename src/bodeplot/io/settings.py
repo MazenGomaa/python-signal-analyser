@@ -112,6 +112,7 @@ class AppSettings:
     tooltip_delay_ms: float = 3000.0        # ... after the mouse has rested this long
     auto_keep_sweeps: int = 0               # keep this many previous sweeps as traces; 0 = off
     export_folder: str = ""                 # fixed folder for Export and Load CSV; "" = the folder used last
+    export_serials: bool = False            # write the instruments' serials (from *IDN?) into CSV and Touchstone
     last_folder: str = ""
     grid_color: str = ""                    # "#rrggbb" for the plots' grid and axis lines; "" = the theme's
     startup_panels: dict = field(default_factory=lambda: {name: True for name in PANELS})

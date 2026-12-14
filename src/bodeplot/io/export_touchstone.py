@@ -11,24 +11,25 @@ import math
 from pathlib import Path
 
 from ..models import SweepResult
-from .export_csv import cal_header, skew_header
+from .export_csv import cal_header, export_meta, skew_header
 
 
-def write_touchstone(path, result: SweepResult) -> Path:
+def write_touchstone(path, result: SweepResult, include_serials: bool = False) -> Path:
     path = Path(path)
+    meta = export_meta(result.meta, include_serials)
     lines = [
-        "! Bode plotter export (bodeplot %s)" % result.meta.get("app_version", "?"),
+        "! Bode plotter export (bodeplot %s)" % meta.get("app_version", "?"),
         "! NOT a calibrated S-parameter measurement.",
         "! S21 is the voltage transfer ratio Vdut/Vref measured with an oscilloscope;",
         "! S11, S12 and S22 are written as 0 and carry no information. The 50 ohm reference",
         "! impedance is nominal only.",
-        "! started: %s  finished: %s" % (result.meta.get("started", "?"), result.meta.get("finished", "?")),
-        "! source: %s" % result.meta.get("source_idn", "?"),
-        "! digitizer: %s" % result.meta.get("digitizer_idn", "?"),
+        "! started: %s  finished: %s" % (meta.get("started", "?"), meta.get("finished", "?")),
+        "! source: %s" % meta.get("source_idn", "?"),
+        "! digitizer: %s" % meta.get("digitizer_idn", "?"),
     ]
-    if result.meta.get("aborted"):
+    if meta.get("aborted"):
         lines.append("! NOTE: the sweep was aborted; this file holds a partial result.")
-    for key, value in skew_header(result.meta) + cal_header(result.meta):
+    for key, value in skew_header(meta) + cal_header(meta):
         lines.append("! %s: %s" % (key, value))
     lines.append("! config: %s" % json.dumps(result.config, default=str))
     lines.append("# Hz S RI R 50")

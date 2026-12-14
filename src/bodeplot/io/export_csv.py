@@ -55,19 +55,42 @@ def cal_header(meta: dict) -> list[tuple[str, str]]:
             ("cal_max_gain_db", "%.4f" % calibration.max_gain_db(cal))]
 
 
-def write_csv(path, result: SweepResult) -> Path:
+def mask_idn(idn: str) -> str:
+    """An *IDN? reply with its serial (the third field) replaced by '<serial>'. A reply
+    without a third field is returned as it is."""
+    fields = idn.split(",")
+    if len(fields) < 3:
+        return idn
+    fields[2] = "<serial>"
+    return ",".join(fields)
+
+
+def export_meta(meta: dict, include_serials: bool) -> dict:
+    """The sweep's meta for an export: a copy with the instruments' serials masked unless
+    include_serials (Settings > General)."""
+    if include_serials:
+        return meta
+    out = dict(meta)
+    for key in ("source_idn", "digitizer_idn"):
+        if isinstance(out.get(key), str):
+            out[key] = mask_idn(out[key])
+    return out
+
+
+def write_csv(path, result: SweepResult, include_serials: bool = False) -> Path:
     path = Path(path)
+    meta = export_meta(result.meta, include_serials)
     pts = sorted(result.points, key=lambda p: p.freq_hz)
     unwrapped = unwrap_deg([p.phase_deg for p in pts]) if pts else []
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("# bodeplot_csv: 1\n")
         for key in ("app_version", "started", "finished", "source_idn", "digitizer_idn",
                     "simulated", "aborted", "error"):
-            if key in result.meta:
-                f.write("# %s: %s\n" % (key, result.meta[key]))
-        for key, value in skew_header(result.meta) + cal_header(result.meta):
+            if key in meta:
+                f.write("# %s: %s\n" % (key, meta[key]))
+        for key, value in skew_header(meta) + cal_header(meta):
             f.write("# %s: %s\n" % (key, value))
-        f.write("# meta_json: %s\n" % json.dumps(result.meta, default=str))
+        f.write("# meta_json: %s\n" % json.dumps(meta, default=str))
         f.write("# config_json: %s\n" % json.dumps(result.config, default=str))
         w = csv.writer(f)
         w.writerow(COLUMNS)

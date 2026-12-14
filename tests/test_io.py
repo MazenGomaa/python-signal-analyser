@@ -53,10 +53,45 @@ def test_csv_round_trip(tmp_path, result):
         assert b.h == pytest.approx(a.h, rel=1e-12)
         assert b.n_avg == a.n_avg and b.flags == a.flags
     assert back.config == json.loads(json.dumps(result.config))
-    assert back.meta["source_idn"] == result.meta["source_idn"]
+    assert back.meta["source_idn"] == export_csv.mask_idn(result.meta["source_idn"])
     assert back.meta["skew"]["delay_s"] == result.meta["skew"]["delay_s"]
     back_skew = export_csv.skew_from_meta(back.meta)
     assert back_skew.snapped is False and back_skew.delay_s == back_skew.measured_s   # measured, never snapped
+
+
+GEN_IDN = "UNI-T Technologies,UTG900E,SN12345678,1.09"
+SCOPE_IDN = "UNI-T Technologies,UPO1054,SN87654321,1. 01. 0047"
+
+
+def test_mask_idn_hides_only_the_serial_field():
+    assert export_csv.mask_idn(GEN_IDN) == "UNI-T Technologies,UTG900E,<serial>,1.09"
+    assert export_csv.mask_idn(SCOPE_IDN) == "UNI-T Technologies,UPO1054,<serial>,1. 01. 0047"
+    assert export_csv.mask_idn("UNI-T,X,SN1") == "UNI-T,X,<serial>"
+    for no_serial in ("", "UNI-T,UPO1054", "?"):
+        assert export_csv.mask_idn(no_serial) == no_serial
+
+
+@pytest.mark.parametrize("include", [False, True])
+def test_exports_hide_the_serials_unless_asked(tmp_path, result, include):
+    result.meta["source_idn"], result.meta["digitizer_idn"] = GEN_IDN, SCOPE_IDN
+    csv_text = export_csv.write_csv(tmp_path / "a.csv", result, include_serials=include).read_text(encoding="utf-8")
+    s2p_text = export_touchstone.write_touchstone(tmp_path / "a.s2p", result,
+                                                  include_serials=include).read_text(encoding="utf-8")
+    for text in (csv_text, s2p_text):
+        assert ("SN12345678" in text) is include and ("SN87654321" in text) is include
+        assert "UTG900E" in text and "UPO1054" in text and "1.09" in text
+    assert csv_text.count("SN12345678") == (2 if include else 0)                  # header line and meta_json
+    assert result.meta["source_idn"] == GEN_IDN                                   # the sweep itself is untouched
+    back = export_csv.load_csv(tmp_path / "a.csv")
+    assert back.meta["digitizer_idn"] == (SCOPE_IDN if include else "UNI-T Technologies,UPO1054,<serial>,1. 01. 0047")
+
+
+def test_exports_hide_the_serials_by_default(tmp_path, result):
+    result.meta["source_idn"], result.meta["digitizer_idn"] = GEN_IDN, SCOPE_IDN
+    for out in (export_csv.write_csv(tmp_path / "a.csv", result),
+                export_touchstone.write_touchstone(tmp_path / "a.s2p", result)):
+        text = out.read_text(encoding="utf-8")
+        assert "SN12345678" not in text and "SN87654321" not in text and "<serial>" in text
 
 
 def test_csv_header_columns_and_skew_lines(tmp_path, result, unchecked_result):

@@ -86,6 +86,13 @@ def test_skew_check_then_sweep_then_export(win, qtbot, tmp_path):
         out = win.export(tmp_path / name)
         assert out.exists() and out.stat().st_size > 200
     assert "# skew: checked" in (tmp_path / "a.csv").read_text(encoding="utf-8")
+    assert not win.settings.export_serials                                        # serials hidden by default
+    win.result.meta["digitizer_idn"] = "UNI-T Technologies,UPO1054,SN87654321,1. 01. 0047"
+    for name in ("b.csv", "b.s2p"):
+        assert "SN87654321" not in win.export(tmp_path / name).read_text(encoding="utf-8")
+    win.settings.export_serials = True
+    for name in ("c.csv", "c.s2p"):
+        assert "SN87654321" in win.export(tmp_path / name).read_text(encoding="utf-8")
     assert len(export_csv.load_csv(tmp_path / "a.csv").points) == len(res.points)
     win.plot.set_unwrap(True)                                                     # no crash, same points
     assert len(win.plot.points()) == len(res.points)

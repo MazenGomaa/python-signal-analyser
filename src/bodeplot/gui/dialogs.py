@@ -358,6 +358,12 @@ class SettingsDialog(QDialog):
         row.addWidget(self.folder, 1)
         row.addWidget(self.folder_btn)
         form.addRow("Folder for files", row)
+        self.export_serials = QCheckBox("Include the instruments' serial numbers")
+        self.export_serials.setChecked(settings.export_serials)
+        self.export_serials.setToolTip("CSV and Touchstone exports name both instruments as their *IDN? reply. "
+                                       "Off: the serial number in it is replaced by a placeholder, so a file can be "
+                                       "shared without it. Maker, model and firmware are always written.")
+        form.addRow("Exports", self.export_serials)
         self.grid_color = ""
         self.grid_swatch = QLabel()
         self.grid_btn = QPushButton("Choose…")
@@ -618,6 +624,7 @@ class SettingsDialog(QDialog):
         settings.tooltip_delay_ms = self.tooltip_delay.value() * 1000.0
         settings.auto_keep_sweeps = self.auto_keep.value()
         settings.export_folder = self.folder.text().strip()
+        settings.export_serials = self.export_serials.isChecked()
         settings.grid_color = self.grid_color
         settings.startup_panels = {name: box.isChecked() for name, box in self.panels.items()}
         settings.debug_logging = self.debug.isChecked()
